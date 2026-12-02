@@ -3,24 +3,23 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Photo extends Model
 {
     protected $fillable = ['album_id', 'file_path', 'thumbnail_path', 'caption', 'sort_order'];
 
-    public function album(): BelongsTo
+    public function album()
     {
         return $this->belongsTo(Album::class);
     }
 
     public function getUrlAttribute(): string
     {
-        return asset('storage/'.$this->file_path);
+        return asset('storage/' . $this->file_path);
     }
 
     public function getThumbUrlAttribute(): string
     {
-        return asset('storage/'.$this->thumbnail_path);
+        return asset('storage/' . $this->thumbnail_path);
     }
 }

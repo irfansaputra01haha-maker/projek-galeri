@@ -1,72 +1,49 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="robots" content="noindex, nofollow">
-    <title>@yield('title', 'Dashboard') | Admin {{ $setting->school_name }}</title>
-    <script src="https://cdn.tailwindcss.com/3.4.17?plugins=forms"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
-    <style>[x-cloak]{display:none!important}</style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>@yield('title', 'Dashboard') | Admin {{ $site->school_name }}</title>
+@include('partials.head-assets')
 </head>
-<body class="bg-slate-100 text-slate-800 antialiased">
+<body class="bg-mist font-sans text-ink antialiased">
 @php
-    $navClass = fn ($pattern) => request()->routeIs($pattern) ? 'bg-blue-700 text-white' : 'text-slate-300 hover:bg-slate-800';
-    $me = auth()->user();
+$links = [
+  ['admin.dashboard', 'Dashboard', 'admin.dashboard', false],
+  ['admin.albums.index', 'Album & foto', 'admin.albums.*', false],
+  ['admin.videos.index', 'Video', 'admin.videos.*', false],
+  ['admin.comments.index', 'Komentar', 'admin.comments.*', false],
+  ['admin.categories.index', 'Kategori', 'admin.categories.*', true],
+  ['admin.academic-years.index', 'Tahun ajaran', 'admin.academic-years.*', true],
+  ['admin.settings.edit', 'Identitas sekolah', 'admin.settings.*', true],
+  ['admin.users.index', 'Pengguna', 'admin.users.*', true],
+];
 @endphp
-<div x-data="{ open: false }" class="min-h-screen md:flex">
+<div class="md:flex">
+  <aside class="bg-ink p-4 text-slate-300 md:min-h-screen md:w-60 md:shrink-0">
+    <a href="{{ route('home') }}" class="mb-4 block font-display text-lg font-extrabold text-white">{{ $site->school_name }}</a>
+    <nav class="flex flex-wrap gap-1 md:flex-col">
+      @foreach($links as [$route, $label, $pattern, $superOnly])
+        @continue($superOnly && ! auth()->user()->isSuperAdmin())
+        <a href="{{ route($route) }}" class="rounded-lg px-3 py-2 text-sm font-semibold {{ request()->routeIs($pattern) ? 'bg-white/10 text-signal' : 'hover:bg-white/5' }}">{{ $label }}</a>
+      @endforeach
+    </nav>
+    <div class="mt-4">@include('partials.theme-toggle', ['class' => 'rounded-lg border border-slate-600 p-2 text-slate-300 hover:border-signal hover:text-signal'])</div>
+    <form method="POST" action="{{ route('logout') }}" class="mt-4">@csrf
+      <p class="mb-2 text-xs text-slate-400">{{ auth()->user()->name }} ({{ auth()->user()->isSuperAdmin() ? 'Super Admin' : 'Operator' }})</p>
+      <button class="rounded-lg border border-slate-600 px-3 py-1.5 text-sm font-semibold hover:border-signal hover:text-signal">Keluar</button>
+    </form>
+  </aside>
 
-    <div class="flex items-center justify-between bg-slate-900 px-4 py-3 text-white md:hidden">
-        <span class="font-bold">Admin Galeri</span>
-        <button type="button" @click="open = !open" class="rounded p-1" aria-label="Menu">
-            <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
-        </button>
-    </div>
-
-    <aside :class="open ? 'block' : 'hidden'" class="w-full shrink-0 bg-slate-900 md:block md:w-64">
-        <div class="hidden border-b border-slate-800 p-5 md:block">
-            <div class="text-xs uppercase tracking-widest text-amber-300">Admin Panel</div>
-            <div class="mt-1 font-bold text-white">{{ $setting->school_name }}</div>
-        </div>
-        <nav class="space-y-1 p-3 text-sm font-medium">
-            <a href="{{ route('admin.dashboard') }}" class="block rounded-lg px-3 py-2 {{ $navClass('admin.dashboard') }}">Dashboard</a>
-            <a href="{{ route('admin.albums.index') }}" class="block rounded-lg px-3 py-2 {{ $navClass('admin.albums.*') }}">Album &amp; Foto</a>
-            @if($me->isSuperAdmin())
-                <a href="{{ route('admin.videos.index') }}" class="block rounded-lg px-3 py-2 {{ $navClass('admin.videos.*') }}">Video</a>
-                <a href="{{ route('admin.categories.index') }}" class="block rounded-lg px-3 py-2 {{ $navClass('admin.categories.*') }}">Kategori</a>
-                <a href="{{ route('admin.academic-years.index') }}" class="block rounded-lg px-3 py-2 {{ $navClass('admin.academic-years.*') }}">Tahun Ajaran</a>
-                <a href="{{ route('admin.users.index') }}" class="block rounded-lg px-3 py-2 {{ $navClass('admin.users.*') }}">Pengguna</a>
-                <a href="{{ route('admin.settings.edit') }}" class="block rounded-lg px-3 py-2 {{ $navClass('admin.settings.*') }}">Identitas Sekolah</a>
-            @endif
-            <a href="{{ route('home') }}" target="_blank" class="block rounded-lg px-3 py-2 text-slate-400 hover:bg-slate-800">Lihat Website &nearr;</a>
-        </nav>
-    </aside>
-
-    <div class="min-w-0 flex-1">
-        <header class="flex items-center justify-between border-b border-slate-200 bg-white px-6 py-3">
-            <h1 class="text-lg font-semibold text-slate-900">@yield('title', 'Dashboard')</h1>
-            <div class="flex items-center gap-4 text-sm">
-                <span class="hidden text-slate-500 sm:inline">{{ $me->name }} &middot; {{ \App\Models\User::ROLES[$me->role] ?? $me->role }}</span>
-                <form method="POST" action="{{ route('admin.logout') }}">@csrf
-                    <button class="rounded-lg border border-slate-300 px-3 py-1.5 text-slate-600 hover:bg-slate-50">Keluar</button>
-                </form>
-            </div>
-        </header>
-
-        <main class="p-6">
-            @if(session('success'))
-                <div class="mb-4 rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800 ring-1 ring-emerald-200">{{ session('success') }}</div>
-            @endif
-            @if($errors->any())
-                <div class="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800 ring-1 ring-red-200">
-                    <ul class="list-disc space-y-0.5 pl-5">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
-                </div>
-            @endif
-            @yield('content')
-        </main>
-    </div>
+  <main class="min-w-0 flex-1 p-4 md:p-8">
+    @if(session('success'))<div class="mb-4 rounded-xl bg-green-100 px-4 py-3 text-sm font-semibold text-green-800">{{ session('success') }}</div>@endif
+    @if($errors->any())
+      <div class="mb-4 rounded-xl bg-red-100 px-4 py-3 text-sm text-red-800">
+        <p class="font-semibold">Periksa kembali isian Anda:</p>
+        <ul class="mt-1 list-inside list-disc">@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>
+      </div>
+    @endif
+    @yield('content')
+  </main>
 </div>
-@stack('scripts')
 </body>
 </html>

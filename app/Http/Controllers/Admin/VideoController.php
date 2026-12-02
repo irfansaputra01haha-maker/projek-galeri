@@ -9,6 +9,8 @@ use Illuminate\Http\Request;
 
 class VideoController extends Controller
 {
+    private const YT = '~(youtu\.be/|youtube\.com/(watch\?|embed/|shorts/|live/))~';
+
     public function index()
     {
         return view('admin.videos.index', [
@@ -17,14 +19,9 @@ class VideoController extends Controller
         ]);
     }
 
-    public function create()
-    {
-        return redirect()->route('admin.videos.index');
-    }
-
     public function store(Request $request)
     {
-        Video::create($request->validate($this->rules()));
+        Video::create($this->validated($request));
 
         return back()->with('success', 'Video ditambahkan.');
     }
@@ -39,9 +36,9 @@ class VideoController extends Controller
 
     public function update(Request $request, Video $video)
     {
-        $video->update($request->validate($this->rules()));
+        $video->update($this->validated($request));
 
-        return redirect()->route('admin.videos.index')->with('success', 'Video diperbarui.');
+        return redirect()->route('admin.videos.index')->with('success', 'Video disimpan.');
     }
 
     public function destroy(Video $video)
@@ -51,17 +48,15 @@ class VideoController extends Controller
         return back()->with('success', 'Video dihapus.');
     }
 
-    private function rules(): array
+    private function validated(Request $request): array
     {
-        return [
+        return $request->validate([
             'title' => ['required', 'string', 'max:150'],
+            'youtube_url' => ['required', 'url', 'regex:' . self::YT],
             'category_id' => ['nullable', 'exists:categories,id'],
             'description' => ['nullable', 'string', 'max:2000'],
-            'youtube_url' => ['required', 'url', function ($attribute, $value, $fail) {
-                if (! Video::extractId($value)) {
-                    $fail('Tautan YouTube tidak valid.');
-                }
-            }],
-        ];
+        ], [
+            'youtube_url.regex' => 'Masukkan tautan YouTube yang valid.',
+        ]);
     }
 }

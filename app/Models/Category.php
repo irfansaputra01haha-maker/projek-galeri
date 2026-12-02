@@ -4,7 +4,6 @@ namespace App\Models;
 
 use App\Models\Concerns\HasSlug;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Category extends Model
 {
@@ -12,12 +11,17 @@ class Category extends Model
 
     protected $fillable = ['name', 'slug'];
 
-    public function albums(): HasMany
+    public function slugSource(): string
+    {
+        return 'name';
+    }
+
+    public function albums()
     {
         return $this->hasMany(Album::class);
     }
 
-    public function videos(): HasMany
+    public function videos()
     {
         return $this->hasMany(Video::class);
     }

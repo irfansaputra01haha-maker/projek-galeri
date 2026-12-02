@@ -1,42 +1,32 @@
 @extends('layouts.admin')
 @section('title', 'Video')
-
 @section('content')
-<form method="POST" action="{{ route('admin.videos.store') }}" class="max-w-3xl rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
-    @csrf
-    <h2 class="mb-4 font-semibold text-slate-900">Tambah Video</h2>
-    @include('admin.videos._form')
-    <button class="mt-5 rounded-lg bg-blue-700 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-800">Tambah Video</button>
+@php $inp = 'mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5'; @endphp
+<h1 class="font-display text-3xl font-extrabold">Video</h1>
+<form method="POST" action="{{ route('admin.videos.store') }}" class="mt-6 grid gap-3 rounded-2xl bg-white p-5 ring-1 ring-slate-200 md:grid-cols-2">
+  @csrf
+  <div><label class="text-sm font-semibold">Judul video</label><input name="title" required value="{{ old('title') }}" class="{{ $inp }}"></div>
+  <div><label class="text-sm font-semibold">Tautan YouTube</label><input name="youtube_url" required value="{{ old('youtube_url') }}" placeholder="https://www.youtube.com/watch?v=..." class="{{ $inp }}"></div>
+  <div><label class="text-sm font-semibold">Kategori</label>
+    <select name="category_id" class="{{ $inp }}"><option value="">Tanpa kategori</option>@foreach($categories as $c)<option value="{{ $c->id }}">{{ $c->name }}</option>@endforeach</select></div>
+  <div><label class="text-sm font-semibold">Deskripsi singkat</label><input name="description" value="{{ old('description') }}" class="{{ $inp }}"></div>
+  <div class="md:col-span-2"><button class="rounded-xl bg-cobalt px-6 py-2.5 font-semibold text-white hover:bg-cobalt-dark">Tambah video</button></div>
 </form>
-
-<div class="mt-6 overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
-    <table class="min-w-full divide-y divide-slate-200 text-sm">
-        <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
-            <tr><th class="px-4 py-3">Video</th><th class="px-4 py-3">Kategori</th><th class="px-4 py-3 text-right">Aksi</th></tr>
-        </thead>
-        <tbody class="divide-y divide-slate-100">
-            @forelse($videos as $video)
-                <tr>
-                    <td class="px-4 py-3">
-                        <div class="flex items-center gap-3">
-                            <img src="{{ $video->thumbnail_url }}" alt="" loading="lazy" class="h-12 w-20 rounded object-cover">
-                            <span class="font-medium text-slate-900">{{ $video->title }}</span>
-                        </div>
-                    </td>
-                    <td class="px-4 py-3">{{ $video->category?->name ?? '-' }}</td>
-                    <td class="px-4 py-3 text-right whitespace-nowrap">
-                        <a href="{{ route('admin.videos.edit', $video) }}" class="font-medium text-blue-700 hover:underline">Ubah</a>
-                        <form method="POST" action="{{ route('admin.videos.destroy', $video) }}" class="ml-3 inline" onsubmit="return confirm('Hapus video ini?')">
-                            @csrf @method('DELETE')
-                            <button class="text-red-600 hover:underline">Hapus</button>
-                        </form>
-                    </td>
-                </tr>
-            @empty
-                <tr><td colspan="3" class="px-4 py-10 text-center text-slate-500">Belum ada video.</td></tr>
-            @endforelse
-        </tbody>
-    </table>
+<div class="mt-6 overflow-x-auto rounded-2xl bg-white ring-1 ring-slate-200">
+  <table class="w-full text-left text-sm"><tbody class="divide-y divide-slate-100">
+  @forelse($videos as $v)
+    <tr>
+      <td class="p-3"><div class="flex items-center gap-3"><img src="{{ $v->thumbnail_url }}" alt="" class="h-12 w-20 rounded-lg object-cover"><span class="font-semibold">{{ $v->title }}</span></div></td>
+      <td class="p-3 text-slate-500">{{ $v->category?->name ?? '-' }}</td>
+      <td class="whitespace-nowrap p-3 text-right">
+        <a href="{{ route('admin.videos.edit', $v) }}" class="font-semibold text-cobalt">Ubah</a>
+        <form method="POST" action="{{ route('admin.videos.destroy', $v) }}" class="ml-3 inline" onsubmit="return confirm('Hapus video ini?')">@csrf @method('DELETE')<button class="font-semibold text-red-600">Hapus</button></form>
+      </td>
+    </tr>
+  @empty
+    <tr><td class="p-8 text-center text-slate-500">Belum ada video.</td></tr>
+  @endforelse
+  </tbody></table>
 </div>
 <div class="mt-4">{{ $videos->links() }}</div>
 @endsection

@@ -11,22 +11,17 @@ class HomeController extends Controller
 {
     public function index()
     {
-        $latestAlbums = Album::published()
-            ->with(['category', 'coverPhoto'])
-            ->withCount('photos')
-            ->latest('event_date')->latest('id')
-            ->take(6)->get();
+        $albums = Album::published()->with('category')->withCount(['photos', 'likes', 'comments' => fn ($q) => $q->where('is_approved', true)])->latestEvent()->take(6)->get();
+        $videos = Video::latest()->take(3)->get();
+        $categories = Category::withCount(['albums' => fn ($q) => $q->published()])->orderBy('name')->get();
 
         $stats = [
-            'Album Kegiatan' => Album::published()->count(),
-            'Foto Dokumentasi' => Photo::whereIn('album_id', Album::published()->select('id'))->count(),
-            'Video' => Video::count(),
-            'Kategori' => Category::count(),
+            'albums' => Album::published()->count(),
+            'photos' => Photo::whereHas('album', fn ($q) => $q->published())->count(),
+            'videos' => Video::count(),
+            'categories' => $categories->count(),
         ];
 
-        $videos = Video::latest()->take(3)->get();
-        $categories = Category::orderBy('name')->get();
-
-        return view('home', compact('latestAlbums', 'stats', 'videos', 'categories'));
+        return view('home', compact('albums', 'videos', 'categories', 'stats'));
     }
 }

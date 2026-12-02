@@ -11,15 +11,18 @@ class CategoryController extends Controller
 {
     public function index()
     {
-        $categories = Category::withCount(['albums', 'videos'])->orderBy('name')->get();
-
-        return view('admin.categories.index', compact('categories'));
+        return view('admin.simple', [
+            'title' => 'Kategori',
+            'base' => 'admin.categories',
+            'items' => Category::withCount('albums')->orderBy('name')->get(),
+            'countLabel' => 'album',
+        ]);
     }
 
     public function store(Request $request)
     {
         $data = $request->validate(['name' => ['required', 'string', 'max:80', 'unique:categories,name']]);
-        Category::create($data + ['slug' => Category::makeSlug($data['name'])]);
+        Category::create($data);
 
         return back()->with('success', 'Kategori ditambahkan.');
     }
@@ -29,17 +32,14 @@ class CategoryController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:80', Rule::unique('categories', 'name')->ignore($category->id)],
         ]);
-        $category->update($data + ['slug' => Category::makeSlug($data['name'], $category->id)]);
+        $category->update($data);
 
-        return back()->with('success', 'Kategori diperbarui.');
+        return back()->with('success', 'Kategori disimpan.');
     }
 
     public function destroy(Category $category)
     {
-        if ($category->albums()->exists()) {
-            return back()->withErrors(['category' => 'Kategori masih dipakai oleh album. Pindahkan album terlebih dahulu.']);
-        }
-        $category->delete();
+        $category->delete(); // album terkait menjadi "tanpa kategori"
 
         return back()->with('success', 'Kategori dihapus.');
     }

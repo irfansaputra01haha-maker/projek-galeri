@@ -6,19 +6,28 @@ use Illuminate\Support\Str;
 
 trait HasSlug
 {
-    public static function makeSlug(string $text, ?int $ignoreId = null): string
+    /** Kolom sumber slug (default: title). Override di model bila perlu. */
+    public function slugSource(): string
     {
-        $base = Str::slug($text) ?: Str::lower(Str::random(6));
-        $slug = $base;
-        $i = 2;
+        return 'title';
+    }
 
-        while (static::query()
-            ->where('slug', $slug)
-            ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
-            ->exists()) {
-            $slug = $base.'-'.$i++;
-        }
+    public static function bootHasSlug(): void
+    {
+        static::saving(function ($model) {
+            if (! empty($model->slug)) {
+                return;
+            }
 
-        return $slug;
+            $base = Str::slug($model->{$model->slugSource()}) ?: Str::lower(Str::random(6));
+            $slug = $base;
+            $i = 2;
+
+            while (static::where('slug', $slug)->exists()) {
+                $slug = $base . '-' . $i++;
+            }
+
+            $model->slug = $slug;
+        });
     }
 }

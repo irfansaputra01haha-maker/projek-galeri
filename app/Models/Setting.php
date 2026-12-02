@@ -7,36 +7,35 @@ use Illuminate\Database\Eloquent\Model;
 class Setting extends Model
 {
     protected $fillable = [
-        'school_name', 'tagline', 'logo', 'banner', 'address', 'phone', 'email',
-        'instagram', 'facebook', 'youtube', 'watermark_enabled', 'allow_download',
+        'school_name', 'tagline', 'hero_title', 'hero_subtitle', 'logo', 'hero_image',
+        'address', 'phone', 'email', 'instagram', 'facebook', 'youtube', 'maps_embed', 'watermark_enabled',
     ];
-
-    protected static ?Setting $cached = null;
 
     protected function casts(): array
     {
-        return [
-            'watermark_enabled' => 'boolean',
-            'allow_download' => 'boolean',
-        ];
+        return ['watermark_enabled' => 'boolean'];
     }
 
     public static function current(): self
     {
-        return static::$cached ??= static::query()->first() ?? static::create([
-            'school_name' => 'SMK TI DWIGUNA',
-            'tagline' => 'Galeri kegiatan dan dokumentasi sekolah',
-            'address' => 'Alamat sekolah belum diisi',
-        ]);
+        return static::query()->first() ?? new static(['school_name' => 'SMK TI DWIGUNA']);
     }
 
     public function getLogoUrlAttribute(): ?string
     {
-        return $this->logo ? asset('storage/'.$this->logo) : null;
+        return $this->logo ? asset('storage/' . $this->logo) : null;
     }
 
-    public function getBannerUrlAttribute(): ?string
+    /** Tautan untuk tombol "Buka di Google Maps". */
+    public function getMapsLinkAttribute(): ?string
     {
-        return $this->banner ? asset('storage/'.$this->banner) : null;
+        return $this->address
+            ? 'https://www.google.com/maps/search/?api=1&query=' . urlencode($this->school_name . ' ' . $this->address)
+            : null;
+    }
+
+    public function getHeroUrlAttribute(): ?string
+    {
+        return $this->hero_image ? asset('storage/' . $this->hero_image) : null;
     }
 }

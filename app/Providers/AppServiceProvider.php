@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Setting;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -15,9 +16,21 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // Pengaturan identitas sekolah tersedia di semua view sebagai $setting.
+        Carbon::setLocale('id');
+
+        // Bagikan pengaturan sekolah ke semua view sebagai $site.
         View::composer('*', function ($view) {
-            $view->with('setting', Setting::current());
+            static $site = null;
+
+            if ($site === null) {
+                try {
+                    $site = Setting::current();
+                } catch (\Throwable $e) {
+                    $site = new Setting(['school_name' => 'SMK TI DWIGUNA']); // sebelum migrasi dijalankan
+                }
+            }
+
+            $view->with('site', $site);
         });
     }
 }

@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -11,10 +10,8 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable;
 
-    public const ROLES = [
-        'super_admin' => 'Super Admin',
-        'operator' => 'Operator / Tim Dokumentasi',
-    ];
+    public const ROLE_SUPER_ADMIN = 'super_admin';
+    public const ROLE_OPERATOR = 'operator';
 
     protected $fillable = ['name', 'email', 'password', 'role'];
 
@@ -30,10 +27,10 @@ class User extends Authenticatable
 
     public function isSuperAdmin(): bool
     {
-        return $this->role === 'super_admin';
+        return $this->role === self::ROLE_SUPER_ADMIN;
     }
 
-    public function albums(): HasMany
+    public function albums()
     {
         return $this->hasMany(Album::class);
     }
